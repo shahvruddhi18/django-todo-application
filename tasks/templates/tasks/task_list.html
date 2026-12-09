@@ -1,0 +1,127 @@
+
+{% extends 'tasks/base.html' %}
+
+{% block title %}My Tasks | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">My Tasks</h2>
+        <p class="text-muted">Organize your work and stay productive.</p>
+    </div>
+    <a href="{% url 'add_task' %}" class="btn btn-primary">
+        + Create Task
+    </a>
+</div>
+
+<div class="content-card">
+
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-md-9">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search tasks by title..."
+                   value="{{ search_query }}">
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-dark">Search</button>
+        </div>
+    </form>
+
+    {% if page_obj %}
+
+        {% for task in page_obj %}
+
+            <div class="border rounded-3 p-3 mb-3">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+                        <h5 class="{% if task.is_completed %}task-completed{% endif %}">
+                            {{ task.title }}
+                        </h5>
+
+                        <p class="text-muted mb-1">
+                            {{ task.description|default:"No description provided." }}
+                        </p>
+
+                        {% if task.is_completed %}
+                            <span class="badge bg-success">Completed</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <a href="{% url 'edit_task' task.id %}"
+                           class="btn btn-sm btn-outline-primary">
+                            Edit
+                        </a>
+
+                        <form method="POST" action="{% url 'complete_task' task.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                {% if task.is_completed %}Mark Pending{% else %}Complete{% endif %}
+                            </button>
+                        </form>
+
+                        <a href="{% url 'delete_task' task.id %}"
+                           class="btn btn-sm btn-outline-danger">
+                            Delete
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Pagination -->
+
+        <nav>
+            <ul class="pagination justify-content-center mt-4">
+
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ page_obj.next_page_number }}&search={{ search_query }}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+
+    {% else %}
+
+        <div class="text-center py-5">
+            <h4 class="text-muted">No tasks available!</h4>
+            <p class="text-muted">Start by adding your first task.</p>
+            <a href="{% url 'add_task' %}" class="btn btn-primary">
+                Add Your First Task
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

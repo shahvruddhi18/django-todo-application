@@ -1,0 +1,56 @@
+
+{% extends 'tasks/base.html' %}
+
+{% block title %}Task Form | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <div class="content-card">
+
+            <h2 class="fw-bold mb-2">
+                {% if task %}Edit Task{% else %}Create New Task{% endif %}
+            </h2>
+
+            <p class="text-muted mb-4">
+                Enter your task details below.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Task Title</label>
+                    <input type="text" name="title"
+                           class="form-control"
+                           placeholder="Enter task title"
+                           value="{{ task.title|default:'' }}"
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea name="description"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Enter task description">{{ task.description|default:'' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {% if task %}Update Task{% else %}Save Task{% endif %}
+                </button>
+
+                <a href="{% url 'task_list' %}"
+                   class="btn btn-outline-secondary ms-2">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
